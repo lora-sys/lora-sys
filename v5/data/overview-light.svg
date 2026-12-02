@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">lora &#30340; GitHub &#32479;&#35745;&#25968;&#25454;, Rank: A</title>
-        <desc id="descId">获标星数（star）: 79, 累计提交数（commit） in 2026 : 2180, 拉取请求数（PR）: 256, 指出问题数（issue）: 328, 贡献于（去年）: 32</desc>
+        <desc id="descId">获标星数（star）: 79, 累计提交数（commit） in 2026 : 2185, 拉取请求数（PR）: 256, 指出问题数（issue）: 329, 贡献于（去年）: 33</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 55.17331059553977;
+        stroke-dashoffset: 55.17187867475685;
       }
     }
   
@@ -193,7 +193,7 @@
         x="269.01"
         y="12.5"
         data-testid="issues"
-      >328</text>
+      >329</text>
     </g>
   </g><g transform="translate(0, 124)">
     <g class="stagger" style="animation-delay: 1050ms" transform="translate(25, 0)">
@@ -208,7 +208,7 @@
         x="269.01"
         y="12.5"
         data-testid="contribs"
-      >32</text>
+      >33</text>
     </g>
   </g>
     </svg>
