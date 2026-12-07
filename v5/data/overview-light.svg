@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">lora &#30340; GitHub &#32479;&#35745;&#25968;&#25454;, Rank: A</title>
-        <desc id="descId">获标星数（star）: 80, 累计提交数（commit） in 2026 : 2273, 拉取请求数（PR）: 275, 指出问题数（issue）: 332, 贡献于（去年）: 33</desc>
+        <desc id="descId">获标星数（star）: 81, 累计提交数（commit） in 2026 : 2292, 拉取请求数（PR）: 279, 指出问题数（issue）: 342, 贡献于（去年）: 34</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 54.482323496089165;
+        stroke-dashoffset: 54.15701576572944;
       }
     }
   
@@ -148,7 +148,7 @@
         x="269.01"
         y="12.5"
         data-testid="stars"
-      >80</text>
+      >81</text>
     </g>
   </g><g transform="translate(0, 31)">
     <g class="stagger" style="animation-delay: 600ms" transform="translate(25, 0)">
@@ -178,7 +178,7 @@
         x="269.01"
         y="12.5"
         data-testid="prs"
-      >275</text>
+      >279</text>
     </g>
   </g><g transform="translate(0, 93)">
     <g class="stagger" style="animation-delay: 900ms" transform="translate(25, 0)">
@@ -193,7 +193,7 @@
         x="269.01"
         y="12.5"
         data-testid="issues"
-      >332</text>
+      >342</text>
     </g>
   </g><g transform="translate(0, 124)">
     <g class="stagger" style="animation-delay: 1050ms" transform="translate(25, 0)">
@@ -208,7 +208,7 @@
         x="269.01"
         y="12.5"
         data-testid="contribs"
-      >33</text>
+      >34</text>
     </g>
   </g>
     </svg>
