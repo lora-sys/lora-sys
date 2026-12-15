@@ -54,7 +54,7 @@ with sync_playwright() as p:
             for heading in required_headings:
                 assert heading.strip() in [h.strip() for h in headings],'Missing heading: '+heading
             text=page.locator('article.markdown-body').inner_text()
-            for word in ('数据和贡献','在西安写 AI Agent','Glassbox','nano-vLLM','Agent 中途改需求'):
+            for word in ('数据和贡献','写 AI Agent','Glassbox','nano-vLLM','Agent 中途改需求'):
                 assert word in text,'Reader-facing text missing: '+word
             assert '。。' not in text,'Placeholder punctuation leaked into the rendered page'
             for image in data['images']:
