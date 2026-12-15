@@ -78,11 +78,9 @@ jobs:
             dist/
             qa/
             scripts/build_assets.py
-            scripts/render_stats_layout.py
             scripts/normalize_svg.py
             scripts/validate_assets.py
             requirements.txt
-            assets/profile/stats-layout.html
             assets/readme/hero-*.webp
             assets/readme/source/hero-a-*.html
           retention-days: 7

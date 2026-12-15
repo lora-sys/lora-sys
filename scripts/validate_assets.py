@@ -57,6 +57,9 @@ def validate_files(root: Path, readme: str):
         ET.fromstring(data)
         assert not re.search(r'<(?:\w+:)?(?:script|foreignObject)\b', data), path
         assert '@font-face' not in data and 'font/woff' not in data, path
+        if path.name.startswith(('overview-', 'languages-')):
+            assert '<image' not in data and 'data:image/' not in data, f'Stats card must stay vector: {path}'
+            assert '<text' in data, f'Stats card text missing: {path}'
     return source
 
 
