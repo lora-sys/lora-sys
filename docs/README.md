@@ -13,8 +13,8 @@
 | --- | --- |
 | [README.md](../README.md) | Profile 文案与图片引用的唯一来源 |
 | [requirements.txt](../requirements.txt) | 构建和页面检查共用的 Python 依赖 |
-| [assets/readme/hero.webp](../assets/readme/hero.webp) | 线上 banner |
-| [assets/readme/source/](../assets/readme/source/) | banner 的布局、参考图、抠图和生成提示 |
+| [assets/readme/](../assets/readme/) | 线上 hero 的浅色、深色、桌面与移动变体 |
+| [assets/readme/source/](../assets/readme/source/) | hero 的 HTML 源模板、参考图、抠图和生成提示 |
 | [scripts/build_assets.py](../scripts/build_assets.py) | 获取统计、渲染两张卡、生成贡献蛇变体 |
 | [scripts/render_stats_layout.py](../scripts/render_stats_layout.py) | 两张统计卡的 HTML/CSS 布局 |
 | [scripts/normalize_svg.py](../scripts/normalize_svg.py) | 展开嵌套贡献蛇 SVG，保留动画 |
