@@ -17,8 +17,8 @@ PALETTES={
  'dark':dict(page='0D1117',bg='1D1915',fg='F4ECDD',muted='B7AA98',line='3B332A',accent='DE6A42',gold='E07A52'),
 }
 HEROES={
- 'hero-desktop-light.webp':'de87b28e733a8789f720fc420802ff43c3367cbacd46b08d8dfea45d6b44bbdb',
- 'hero-desktop-dark.webp':'9adcc6af5b391fb644deb6927897e1dc92eb1bc348cddf36e8bce6e7072b3b91',
+ 'hero-desktop-light.webp':'d2e4c4c70f426989d111af7017d31371d80f9b9de25d0aaad06ee169c74f549b',
+ 'hero-desktop-dark.webp':'4e0b26b7befb8b1f14ab8e8bf83e1f84ecb4f98a2931ac8d2a872dce22396a76',
  'hero-mobile-light.webp':'b2dcacf67c0b1efc0367190d23c641031c4a9acf1d2af71b1323080d7615d13b',
  'hero-mobile-dark.webp':'dd40892988c621b0d6364aff53b964a4a25fc5be1aff1eba7e886b1d057e012f',
 }
