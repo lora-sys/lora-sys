@@ -5,7 +5,7 @@
 <img src="https://raw.githubusercontent.com/lora-sys/lora-sys/main/assets/readme/hero-desktop-light.webp" width="100%" alt="Lora 与 Mochi 坐在书桌前，旁边是大字 Lora 和橙色圆盘">
 </picture></p>
 
-<p align="center">在西安写 AI Agent，也把源码讲成能动手跑的教程。</p>
+<p align="center">写 AI Agent，也把源码讲成能动手跑的教程。</p>
 
 <p align="center"><samp><a href="https://lora-sys.github.io/loraSys/">site</a> · <a href="https://lora-sys.github.io/loraSys/projects">projects</a> · <a href="https://lora-sys.github.io/loraSys/blog">writing</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">rss</a> · <a href="mailto:lorasys@outlook.com">mail</a></samp></p>
 
