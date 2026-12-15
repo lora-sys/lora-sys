@@ -20,9 +20,9 @@ GitHub 总览固定使用 GitHub Readme Stats Fast。账号为 `lora-sys`，保�
 
 ## 文件与构建
 
-`scripts/render_stats_layout.py` 只保存总览和语言卡的布局样式，生成被 Git 忽略的 `assets/profile/stats-layout.html`。README.md 是主页文案和资源引用的唯一来源，生成器不维护第二份 README。
+两张统计卡的布局参数和矢量渲染集中在 `scripts/build_assets.py` 的 `CARD_LAYOUT` 与 `stats_svg`。卡片从获取到的统计 SVG 解析数据，直接生成可缩放的矢量 SVG，文字不经过位图化。README.md 是主页文案和资源引用的唯一来源，生成器不维护第二份 README。
 
-`scripts/build_assets.py` 固定四个 hero 变体的哈希，并以 Chromium 渲染两张统计卡和贡献贪吃蛇，输出为自包含 SVG。构建只处理 README 实际引用的资源：hero 变体、overview、languages 和 snake；不包含旧项目卡、工具图标或第三方项目插画。不会提交字体文件、Cookie、令牌或个人文件。
+`scripts/build_assets.py` 固定四个 hero 变体的哈希，生成两张矢量统计卡和贡献贪吃蛇变体，输出为自包含 SVG。构建只处理 README 实际引用的资源：hero 变体、overview、languages 和 snake；不包含旧项目卡、工具图标或第三方项目插画。不会提交字体文件、Cookie、令牌或个人文件。
 
 ```sh
 python3 -m pip install -r requirements.txt
@@ -32,7 +32,7 @@ python3 scripts/normalize_svg.py dist/v5
 python3 scripts/validate_assets.py
 ```
 
-完整构建在 `Build profile visuals` 中执行，它还负责安装中文字体、获取历史输出和生成贡献蛇。两个工作流固定 Ubuntu 24.04 和 Python 3.12，避免 ubuntu-latest 切换系统使固定版本的 Playwright 失效；依赖统一来自 requirements.txt。构建在 main 推送、PR、每日 00:23 UTC 或手动触发时运行。PR 完整生成与校验但不发布。验证检查精确资源集合、README 引用、原始数据哈希，以及全部 12 个贪吃蛇动态/静态变体。
+完整构建在 `Build profile visuals` 中执行，它还负责安装中文字体、获取历史输出和生成贡献蛇。两个工作流固定 Ubuntu 24.04 和 Python 3.12，避免 ubuntu-latest 切换系统使固定版本的 Playwright 失效；依赖统一来自 requirements.txt。构建在 main 推送、PR、每日 00:23 UTC 或手动触发时运行。PR 完整生成与校验但不发布。验证检查精确资源集合、README 引用、原始数据哈希、统计卡矢量文字，以及全部 12 个贪吃蛇动态/静态变体。
 
 输出写入 `output/v5/`。使用普通快进提交，不强制推送。仅在所有验证通过后，将 dist/v5/ 通过 rsync --delete 同步到 previous/v5/，清除不再生成的旧卡片及数据；不会删除 v5 目录外的文件。主分支的 README 是经过审查的发布入口，构建脚本不会自动替换它。文案和布局修改通过 PR 检查后合并。
 

@@ -1,12 +1,10 @@
 from __future__ import annotations
-import base64, hashlib, html, io, json, re, sys, time
+import base64, hashlib, html, json, math, re, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
-from PIL import Image
-from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist/v5';OUT.mkdir(parents=True,exist_ok=True)
@@ -23,7 +21,7 @@ HEROES={
  'hero-mobile-dark.webp':'dd40892988c621b0d6364aff53b964a4a25fc5be1aff1eba7e886b1d057e012f',
 }
 SIZES={'desktop':(1440,880,400,195),'mobile':(390,342,326,156),'small':(320,272,260,123)}
-records={};components={};captured_at=datetime.now(timezone.utc).isoformat()
+records={};captured_at=datetime.now(timezone.utc).isoformat()
 
 def download(url:str)->bytes:
  """Fetch a statistics response with bounded retries."""
@@ -84,12 +82,101 @@ def save_svg(name:str,markup:str):
  if '<script' in markup or '<foreignObject' in markup:raise ValueError('Unsupported SVG '+name)
  (OUT/(name+'.svg')).write_text(markup,encoding='utf-8')
 
-def raster_svg(name:str,data:bytes,css_width:float,title:str,pad=0):
- with Image.open(io.BytesIO(data)) as im:
-  w,h=im.size;buf=io.BytesIO();im.save(buf,format='WEBP',lossless=True,method=6)
- height=h/w*css_width
- label=html.escape(title,quote=True)
- save_svg(name,f'<svg xmlns="http://www.w3.org/2000/svg" width="{css_width+pad:.2f}" height="{height+pad:.2f}" viewBox="0 0 {css_width+pad:.2f} {height+pad:.2f}" role="img" aria-label="{label}"><title>{html.escape(title)}</title><image x="{pad/2}" y="0" width="{css_width:.2f}" height="{height:.2f}" href="{uri(buf.getvalue(),"image/webp")}"/></svg>')
+CARD_TITLES={'overview':('GitHub 总览','M12 21V5M3 3c4-1 7 0 9 2 2-2 5-3 9-2v16c-4-1-7 0-9 2-2-2-5-3-9-2Z'),'languages':('仓库语言分布','m8 5-6 7 6 7m8-14 6 7-6 7M14 3l-4 18')}
+CARD_LAYOUT={
+ 'desktop':dict(padx=22,pady=18,title=17,title_gap=20,row=13.5,pitch=26,ring_r=30,ring_stroke=6,ring_header=False,icon=15,bar_h=10,bar_gap=16,legend=13.5,legend_pitch=24,cols=2),
+ 'mobile':dict(padx=18,pady=16,title=16,title_gap=16,row=12.5,pitch=23,ring_r=19,ring_stroke=5,ring_header=True,icon=14,bar_h=9,bar_gap=14,legend=12,legend_pitch=21,cols=2),
+ 'small':dict(padx=14,pady=14,title=15,title_gap=14,row=11.5,pitch=21,ring_r=16,ring_stroke=4.5,ring_header=True,icon=13,bar_h=8,bar_gap=12,legend=10.5,legend_pitch=19,cols=2),
+}
+
+def parse_overview(data:bytes):
+ root=ET.fromstring(data);rows=[];rank='';fraction=0.8
+ for node in root.iter():
+  if 'stagger' not in node.get('class','').split():continue
+  label=value=None;icon=None
+  for child in node.iter():
+   tag=child.tag.rsplit('}',1)[-1]
+   if tag=='path' and icon is None:icon=child.get('d')
+   if tag=='text':
+    text=(child.text or '').strip();tid=child.get('data-testid')
+    if tid in ('stars','commits','prs','issues','contribs'):value=text
+    elif text:label=text
+  if label and value is not None:rows.append((label,value,icon))
+ for node in root.iter():
+  if node.tag.rsplit('}',1)[-1]=='text' and node.get('data-testid')=='level-rank-icon':rank=(node.text or '').strip()
+ style=''.join(''.join(style.itertext()) for style in root.iter() if style.tag.rsplit('}',1)[-1]=='style')
+ offset=re.search(r'to\s*\{\s*stroke-dashoffset:\s*([\d.]+)',style)
+ dash=re.search(r'rank-circle\s*\{[^}]*stroke-dasharray:\s*([\d.]+)',style)
+ if not (rows and rank and offset and dash):raise ValueError('Overview structure changed; missing rows, rank or ring')
+ fraction=max(0.05,min(1,1-float(offset.group(1))/float(dash.group(1))))
+ return rows,rank,fraction
+
+def parse_languages(data:bytes):
+ root=ET.fromstring(data);items=[];segments=[]
+ for node in root.iter():
+  if 'stagger' in node.get('class','').split():
+   circle=next((c for c in node.iter() if c.tag.rsplit('}',1)[-1]=='circle'),None)
+   text=next((c for c in node.iter() if c.tag.rsplit('}',1)[-1]=='text' and 'lang-name' in c.get('class','').split()),None)
+   if circle is not None and text is not None:items.append((circle.get('fill','#888'),(text.text or '').strip()))
+  if node.tag.rsplit('}',1)[-1]=='rect' and node.get('data-testid')=='lang-progress':
+   segments.append((float(node.get('x','0')),float(node.get('width','0')),node.get('fill','#888')))
+ if not items or not segments:raise ValueError('Language structure changed; missing names or progress segments')
+ total=max(x+w for x,w,_ in segments) or 1
+ return items,segments,total
+
+def card_height(mode:str)->float:
+ L=CARD_LAYOUT[mode];rows_top=4+L['pady']+L['title']+L['title_gap']
+ title_center=4+L['pady']+L['title']-L['title']*0.35
+ if L['ring_header']:rows_top=max(rows_top,title_center+L['ring_r']+L['ring_stroke']/2+12)
+ return rows_top+(5-1)*L['pitch']+L['row']*1.45+L['pady']-4
+
+def stats_svg(kind:str,theme:str,mode:str,data:bytes)->str:
+ p=PALETTES[theme];L=CARD_LAYOUT[mode];cw=SIZES[mode][2];H=card_height(mode);W=cw+8;x0=4+L['padx'];x1=4+cw-L['padx']
+ title,title_icon=CARD_TITLES[kind]
+ title_baseline=4+L['pady']+L['title'];title_center=title_baseline-L['title']*0.35
+ body_base=4+L['pady']+L['title']+L['title_gap']
+ parts=[f'<rect x="4.5" y="4.5" width="{cw-1}" height="{H-1:.2f}" rx="12" fill="#{p["bg"]}" stroke="#{p["line"]}"/>']
+ icon_size=L['title']
+ parts.append(f'<svg x="{x0}" y="{title_center-icon_size/2:.2f}" width="{icon_size}" height="{icon_size}" viewBox="0 0 24 24" fill="none" stroke="#{p["accent"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{title_icon}"/></svg>')
+ parts.append(f'<text x="{x0+icon_size+9}" y="{title_baseline:.2f}" fill="#{p["fg"]}" font-size="{L["title"]}" font-weight="650">{html.escape(title)}</text>')
+ if kind=='overview':
+  rows,rank,fraction=parse_overview(data)
+  if len(rows)!=5:raise ValueError('Unexpected overview row count: '+str(len(rows)))
+  rows_top=body_base
+  if L['ring_header']:rows_top=max(rows_top,title_center+L['ring_r']+L['ring_stroke']/2+12)
+  line_h=L['row']*1.45;rows_h=(len(rows)-1)*L['pitch']+line_h
+  ring_sw=L['ring_stroke'];ring_cx=x1-L['ring_r']-ring_sw/2
+  ring_cy=title_center if L['ring_header'] else rows_top+rows_h/2
+  text_right=x1 if L['ring_header'] else ring_cx-L['ring_r']-ring_sw/2-12
+  for i,(label,value,path) in enumerate(rows):
+   row_top=rows_top+i*L['pitch'];baseline=row_top+L['row']*1.05;icon_center=baseline-L['row']*0.34
+   if path:parts.append(f'<svg x="{x0}" y="{icon_center-L["icon"]/2:.2f}" width="{L["icon"]}" height="{L["icon"]}" viewBox="0 0 16 16"><path d="{html.escape(path,quote=True)}" fill="#{p["accent"]}"/></svg>')
+   parts.append(f'<text x="{x0+L["icon"]+7}" y="{baseline:.2f}" fill="#{p["fg"]}" font-size="{L["row"]}" font-weight="600">{html.escape(label)}</text>')
+   parts.append(f'<text x="{text_right:.2f}" y="{baseline:.2f}" text-anchor="end" fill="#{p["fg"]}" font-size="{L["row"]}" font-weight="700">{html.escape(value)}</text>')
+  circumference=2*math.pi*L['ring_r'];dash=fraction*circumference
+  parts.append(f'<circle cx="{ring_cx:.2f}" cy="{ring_cy:.2f}" r="{L["ring_r"]}" fill="none" stroke="#{p["gold"]}" stroke-width="{ring_sw}" opacity=".2"/>')
+  parts.append(f'<circle cx="{ring_cx:.2f}" cy="{ring_cy:.2f}" r="{L["ring_r"]}" fill="none" stroke="#{p["gold"]}" stroke-width="{ring_sw}" stroke-linecap="round" stroke-dasharray="{dash:.2f} {circumference-dash:.2f}" transform="rotate(-90 {ring_cx:.2f} {ring_cy:.2f})" opacity=".85"/>')
+  rank_size=round(L['ring_r']*0.68,1)
+  parts.append(f'<text x="{ring_cx:.2f}" y="{ring_cy+rank_size*0.36:.2f}" text-anchor="middle" fill="#{p["fg"]}" font-size="{rank_size}" font-weight="800">{html.escape(rank)}</text>')
+ else:
+  items,segments,total=parse_languages(data)
+  cols=L['cols'];rows_n=math.ceil(len(items)/cols);legend_h=(rows_n-1)*L['legend_pitch']+L['legend']*1.4
+  content_h=L['bar_h']+L['bar_gap']+legend_h
+  body_top=body_base;body_bottom=4+H-L['pady'];content_top=body_top+max(0,(body_bottom-body_top-content_h)/2)
+  bar_w=x1-x0;bar_h=L['bar_h'];bar_y=content_top
+  parts.append(f'<clipPath id="lang-bar"><rect x="{x0}" y="{bar_y:.2f}" width="{bar_w:.2f}" height="{bar_h}" rx="{bar_h/2}"/></clipPath>')
+  parts.append(f'<g clip-path="url(#lang-bar)"><rect x="{x0}" y="{bar_y:.2f}" width="{bar_w:.2f}" height="{bar_h}" fill="#{p["line"]}"/>')
+  for seg_x,seg_w,color in segments:
+   parts.append(f'<rect x="{x0+seg_x/total*bar_w:.2f}" y="{bar_y:.2f}" width="{seg_w/total*bar_w:.2f}" height="{bar_h}" fill="{html.escape(color,quote=True)}"/>')
+  parts.append('</g>')
+  legend_top=content_top+bar_h+L['bar_gap'];col_w=bar_w/cols;dot_r=max(2.8,L['legend']*0.32)
+  for i,(color,label) in enumerate(items):
+   col=i//rows_n;row=i%rows_n
+   row_top=legend_top+row*L['legend_pitch'];cx=x0+col*col_w+dot_r;cy=row_top+L['legend']*0.52;baseline=row_top+L['legend']*1.05
+   parts.append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{dot_r:.2f}" fill="{html.escape(color,quote=True)}"/>')
+   parts.append(f'<text x="{cx+dot_r+7:.2f}" y="{baseline:.2f}" fill="#{p["fg"]}" font-size="{L["legend"]}" font-weight="400">{html.escape(label)}</text>')
+ font='system-ui, "Noto Sans CJK SC", "Microsoft YaHei", sans-serif'
+ return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H+8:.2f}" viewBox="0 0 {W} {H+8:.2f}" role="img" aria-label="{html.escape(title,quote=True)}" font-family="{html.escape(font,quote=True)}"><title>{html.escape(title)}</title>'+''.join(parts)+'</svg>'
 
 def snake_svg(theme,mode,static=False):
  p=PALETTES[theme];w=SIZES[mode][1]
@@ -101,16 +188,9 @@ def snake_svg(theme,mode,static=False):
  markup=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.2f}" viewBox="0 0 {w} {h:.2f}" role="img"><title>lora-sys 的真实 GitHub 贡献贪吃蛇</title><rect x=".5" y=".5" width="{w-1}" height="{h-1:.2f}" rx="12" fill="#{p["bg"]}" stroke="#{p["line"]}"/><g style="{font}"><text x="{margin}" y="34" fill="#{p["fg"]}" font-size="17" font-weight="650">贡献贪吃蛇</text></g><image x="{margin}" y="56" width="{draw_w}" height="{dh:.2f}" href="{uri(data)}"/></svg>'
  save_svg(f'snake-{theme}-{mode}'+('-static' if static else ''),markup)
 
-SPECS=[
- ('overview','#stats-card','card'),('languages','#languages-card','card'),
-]
 CARDS=('overview','languages')
 
 def build():
- from render_stats_layout import write
- write()
- source=ROOT/'assets/profile/stats-layout.html'
- layout=source.read_text()
  art_records={}
  for name,expected in HEROES.items():
   data=(ROOT/'assets/readme'/name).read_bytes()
@@ -125,27 +205,11 @@ def build():
  stats={}
  for theme in PALETTES:
   for kind in CARDS:stats[(theme,kind)]=stats_asset(kind,theme)
- with sync_playwright() as playwright:
-  browser=playwright.chromium.launch()
-  for theme in PALETTES:
-   for mode,(viewport,full,cw,tw) in SIZES.items():
-    page=browser.new_page(viewport={'width':viewport,'height':1000},device_scale_factor=2,reduced_motion='reduce',color_scheme=theme)
-    markup=layout.replace('data-theme="light"',f'data-theme="{theme}"')
-    page.set_content(markup,wait_until='load')
-    for kind,host in [('overview','#stats-body'),('languages','#languages-body')]:
-     page.locator(host).evaluate('(el,src)=>{el.replaceChildren(Object.assign(new Image(),{src,alt:"lora-sys real statistics",className:"stat-live-image"}));}',uri(stats[(theme,kind)]))
-    page.wait_for_function('()=>[...document.images].every(i=>!i.src || (i.complete&&i.naturalWidth>0))')
-    page.evaluate('()=>document.fonts.ready')
-    for name,sel,kind in SPECS:
-     el=page.locator(sel);title=el.inner_text().strip().replace('\n','。')
-     link=el.get_attribute('href') or (el.locator('a').first.get_attribute('href') if el.locator('a').count() else None)
-     components.setdefault(name,dict(alt=title,href=link))
-     raster_svg(f'{name}-{theme}-{mode}',el.screenshot(animations='disabled',omit_background=True),cw if kind=='card' else full,title,pad=8 if kind=='card' else 0)
-    for static in (False,True):
-     snake_svg(theme,mode,static)
-    page.close()
-  browser.close()
- metadata=dict(build_source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),generated_at=captured_at,artwork=art_records,statistics=records,components=components)
+ for theme in PALETTES:
+  for mode in SIZES:
+   for kind in CARDS:save_svg(f'{kind}-{theme}-{mode}',stats_svg(kind,theme,mode,stats[(theme,kind)]))
+   for static in (False,True):snake_svg(theme,mode,static)
+ metadata=dict(generated_at=captured_at,artwork=art_records,statistics=records)
  (OUT/'sources.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n')
  for path in OUT.rglob('*.svg'):ET.fromstring(path.read_bytes())
  print('Built',len(list(OUT.glob('*.svg'))),'assets; all SVGs parsed.')
