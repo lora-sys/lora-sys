@@ -96,9 +96,9 @@ def snake_svg(theme,mode,static=False):
  data=(ROOT/'dist'/('snake-'+theme+'.svg')).read_bytes()
  if static:data=data.replace(b'</svg>',b'<style>*{animation:none!important;transition:none!important}</style></svg>')
  inner=ET.fromstring(data);iw=float(inner.get('width','1220'));ih=float(inner.get('height','200'))
- margin=20 if mode=='desktop' else 12;draw_w=w-2*margin;dh=ih/iw*draw_w;h=dh+110
+ margin=20 if mode=='desktop' else 12;draw_w=w-2*margin;dh=ih/iw*draw_w;h=dh+76
  font=html.escape('font-family:system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif',quote=True)
- markup=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.2f}" viewBox="0 0 {w} {h:.2f}" role="img"><title>lora-sys 的真实 GitHub 贡献贪吃蛇</title><rect x=".5" y=".5" width="{w-1}" height="{h-1:.2f}" rx="12" fill="#{p["bg"]}" stroke="#{p["line"]}"/><g style="{font}"><text x="{margin}" y="34" fill="#{p["fg"]}" font-size="17" font-weight="650">贡献贪吃蛇</text><text x="{margin}" y="{h-19:.2f}" fill="#{p["muted"]}" font-size="11">GitHub Actions 每日生成 · Platane/snk</text></g><image x="{margin}" y="56" width="{draw_w}" height="{dh:.2f}" href="{uri(data)}"/></svg>'
+ markup=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.2f}" viewBox="0 0 {w} {h:.2f}" role="img"><title>lora-sys 的真实 GitHub 贡献贪吃蛇</title><rect x=".5" y=".5" width="{w-1}" height="{h-1:.2f}" rx="12" fill="#{p["bg"]}" stroke="#{p["line"]}"/><g style="{font}"><text x="{margin}" y="34" fill="#{p["fg"]}" font-size="17" font-weight="650">贡献贪吃蛇</text></g><image x="{margin}" y="56" width="{draw_w}" height="{dh:.2f}" href="{uri(data)}"/></svg>'
  save_svg(f'snake-{theme}-{mode}'+('-static' if static else ''),markup)
 
 SPECS=[
