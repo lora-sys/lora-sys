@@ -1,11 +1,6 @@
 name: Review profile appearance
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - scripts/check_live_profile.py
-      - .github/workflows/check-profile.yml
   workflow_run:
     workflows: [Build profile visuals]
     types: [completed]

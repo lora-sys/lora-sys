@@ -2,11 +2,11 @@
 
 ## 已确认的设计
 
-使用已确认的 `assets/readme/hero.webp`。底部标签已修正字体大小、胶囊宽度和间距；修改仅发生在标签区域，插画和其余排版保持原像素。构建检查它的 SHA-256，避免在后续排版中误换原 banner。
+首屏使用方向 A 的署名海报，包含四个已确认的 WebP 变体：`assets/readme/hero-desktop-light.webp`、`hero-desktop-dark.webp`、`hero-mobile-light.webp`、`hero-mobile-dark.webp`。README 通过 `<picture>` 在浅色/深色和 680px 断点切换它们。源模板在 `assets/readme/source/hero-a-desktop.html` 与 `hero-a-mobile.html`，抠图沿用 `hero-subject.png`。构建固定四个文件的 SHA-256，避免在后续排版中误换已批准的 hero 变体。
 
-首屏是原 banner，下面依次是身份一行、导航一行、三个纯文本小节（做过的 / 写过的 / 数据和贡献）和页尾。数据区保留 GitHub 总览、语言分布两张卡和贡献贪吃蛇。打字 banner、项目图文卡、技术图标、文章卡、PR 卡与无图文字目录都已移除，内容改由 Markdown 正文承担，正文必须保持可选中、可搜索。
+README 由署名海报、身份说明、链接行、项目与文章两个短小节和 `数据和贡献` 组成。项目区只保留当前最能代表方向的四个项目和三条已合并的上游 PR，文章区只链接站点上仍在线的三篇文章；侧栏与原生 Pinned 仍承担其余信息。`数据和贡献` 保留 GitHub 总览、仓库语言分布两张卡和贡献贪吃蛇，并以新的暖纸色、墨色和锈橙色重新着色。正文保持可选中、可搜索。
 
-浅色卡片为 `#F6F2EA`，强调色为 `#9A661B`，等级圆环为 `#D6A03B`。深色卡片为 `#25231F`，强调色为 `#E2B45D`，等级圆环为 `#E0A62F`。
+浅色卡片为 `#F1E9DA`，正文为 `#191510`，强调色为 `#A94322`，等级圆环为 `#C5522F`，贡献蛇为 `#A94322`。深色卡片为 `#1D1915`，正文为 `#F4ECDD`，强调色为 `#DE6A42`，等级圆环为 `#E07A52`，贡献蛇为 `#E17A4F`。统计卡内的语言配色仍由 GitHub 语言颜色决定。
 
 ## 数据来源
 
@@ -22,7 +22,7 @@ GitHub 总览固定使用 GitHub Readme Stats Fast。账号为 `lora-sys`，保�
 
 `scripts/render_stats_layout.py` 只保存总览和语言卡的布局样式，生成被 Git 忽略的 `assets/profile/stats-layout.html`。README.md 是主页文案和资源引用的唯一来源，生成器不维护第二份 README。
 
-`scripts/build_assets.py` 以 Chromium 渲染两张统计卡和贡献贪吃蛇，输出为自包含 SVG。构建只处理 README 实际引用的资源：banner、overview、languages 和 snake；不包含旧项目卡、工具图标或第三方项目插画。不会提交字体文件、Cookie、令牌或个人文件。
+`scripts/build_assets.py` 固定四个 hero 变体的哈希，并以 Chromium 渲染两张统计卡和贡献贪吃蛇，输出为自包含 SVG。构建只处理 README 实际引用的资源：hero 变体、overview、languages 和 snake；不包含旧项目卡、工具图标或第三方项目插画。不会提交字体文件、Cookie、令牌或个人文件。
 
 ```sh
 python3 -m pip install -r requirements.txt
@@ -38,12 +38,12 @@ python3 scripts/validate_assets.py
 
 ## 真实页面检查
 
-`Review profile appearance` 在成功的 main 构建后（包括每日定时构建），使用 `scripts/check_live_profile.py` 打开真实 GitHub 主页。等待新布局的「数据和贡献」标题出现后再断言，检查浅色与深色、桌面与手机、减少动画设置、图片加载、两张统计卡在窄屏纵向堆叠、二级标题与正文关键字、无 `。。` 占位符和横向溢出，并保存整页截图。
+`Review profile appearance` 在成功的 main 构建后（包括每日定时构建），使用 `scripts/check_live_profile.py` 打开真实 GitHub 主页。等待新布局的「项目」标题出现后再断言。检查覆盖主题、宽度与减少动画设置；同时验证 hero 与数据卡加载、窄屏统计卡堆叠和二级标题。正文关键字、`。。` 占位符与横向溢出也在此检查，并保存整页截图。
 
-构建截图与实际 GitHub 截图区分存放。Actions 产物保留七天。真实页面检查从 README 提取网站、文章、RSS 与教程链接，记录 HTTP 状态；请求失败将使检查失败。接口返回成功和卡片包含正确数据是两个独立检查。
+构建截图与实际 GitHub 截图区分存放。Actions 产物保留七天。真实页面检查从 README 提取站点、GitHub 项目与 PR、文章和 RSS 链接，记录 HTTP 状态；请求失败将使检查失败。接口返回成功和卡片包含正确数据是两个独立检查。
 
 ## 修改边界
 
-不要擅自删除原 banner、隐藏字母等级，或把数据卡换成直连 provider 的实时链接。个人网站、仓库可见性与账号设置不随本工作流修改。README 里的项目列表不等于 GitHub 原生置顶。
+不要擅自替换已批准的四个 hero 变体、隐藏字母等级，或把数据卡换成直连 provider 的实时链接。个人网站、仓库可见性与账号设置不随本工作流修改。新增项目和文章前先确认链接在线、描述与仓库或站点一致；README 里的链接不等于 GitHub 原生置顶。
 
 参考布局来自 HiradEmami/HiradEmami、thenolle/thenolle、DenverCoder1/DenverCoder1 和 awesome-github-profile-readme。原项目插画、文案、数据和链接使用 Lora 自己的内容。

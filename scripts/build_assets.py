@@ -1,9 +1,3 @@
-"""Render the approved profile into linked, GitHub-compatible SVG assets.
-
-The build preserves the original banner, reads real statistics, and retains a
-previous successful data snapshot if a provider is temporarily unavailable.
-No font files, credentials, or invented statistics are published.
-"""
 from __future__ import annotations
 import base64, hashlib, html, io, json, re, sys, time
 from datetime import datetime, timezone
@@ -19,8 +13,14 @@ OUT=ROOT/'dist/v5';OUT.mkdir(parents=True,exist_ok=True)
 QA=ROOT/'qa';QA.mkdir(exist_ok=True)
 RAW='https://raw.githubusercontent.com/lora-sys/lora-sys/output/'
 PALETTES={
- 'light':dict(page='FFFFFF',bg='F6F2EA',fg='24211E',muted='70675D',line='DED8CF',accent='9A661B',gold='D6A03B'),
- 'dark':dict(page='161719',bg='25231F',fg='F4F0E9',muted='BFB6A8',line='3A3732',accent='E2B45D',gold='E0A62F'),
+ 'light':dict(page='FFFFFF',bg='F1E9DA',fg='191510',muted='5F574C',line='D8CDBB',accent='A94322',gold='C5522F'),
+ 'dark':dict(page='0D1117',bg='1D1915',fg='F4ECDD',muted='B7AA98',line='3B332A',accent='DE6A42',gold='E07A52'),
+}
+HEROES={
+ 'hero-desktop-light.webp':'de87b28e733a8789f720fc420802ff43c3367cbacd46b08d8dfea45d6b44bbdb',
+ 'hero-desktop-dark.webp':'9adcc6af5b391fb644deb6927897e1dc92eb1bc348cddf36e8bce6e7072b3b91',
+ 'hero-mobile-light.webp':'b2dcacf67c0b1efc0367190d23c641031c4a9acf1d2af71b1323080d7615d13b',
+ 'hero-mobile-dark.webp':'dd40892988c621b0d6364aff53b964a4a25fc5be1aff1eba7e886b1d057e012f',
 }
 SIZES={'desktop':(1440,880,400,195),'mobile':(390,342,326,156),'small':(320,272,260,123)}
 records={};components={};captured_at=datetime.now(timezone.utc).isoformat()
@@ -70,6 +70,7 @@ def stats_asset(kind:str,theme:str)->bytes:
   if not old.is_file():raise RuntimeError('First publication requires valid '+key+': '+str(exc)) from exc
   data=old.read_bytes();validate_svg(data,kind)
   prior=json.loads((ROOT/'previous/v5/sources.json').read_text())['statistics'][key]
+  if prior.get('url')!=url:raise RuntimeError('Previous '+key+' uses a different palette; fresh source required: '+str(exc)) from exc
   record={**prior,'status':'retained_previous','refresh_error':str(exc)[:300]}
  (OUT/'data').mkdir(exist_ok=True)
  (OUT/'data'/(key+'.svg')).write_bytes(data);records[key]=record
@@ -110,10 +111,12 @@ def build():
  write()
  source=ROOT/'assets/profile/stats-layout.html'
  layout=source.read_text()
- banner=ROOT/'assets/readme/hero.webp'
- data=banner.read_bytes()
- art_records={'banner':{'source':'assets/readme/hero.webp','sha256':hashlib.sha256(data).hexdigest()}}
- assert art_records['banner']['sha256']=='090dcbf55c230564990259e7778cbff0e641945d42b360ebf680c6869941d34d','Approved banner changed'
+ art_records={}
+ for name,expected in HEROES.items():
+  data=(ROOT/'assets/readme'/name).read_bytes()
+  actual=hashlib.sha256(data).hexdigest()
+  assert actual==expected,f'Approved hero changed: {name}'
+  art_records[name]={'source':'assets/readme/'+name,'sha256':actual}
  for theme in PALETTES:
   path=ROOT/'dist'/f'snake-{theme}.svg'
   svg=path.read_text().replace('</svg>','<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></svg>')

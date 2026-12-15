@@ -26,9 +26,9 @@ with sync_playwright() as p:
             for attempt in range(6):
                 response=page.goto('https://github.com/lora-sys?profile-release=v5&attempt='+str(attempt),wait_until='domcontentloaded',timeout=45000)
                 page.wait_for_timeout(2000)
-                if page.locator('article.markdown-body h2',has_text='数据和贡献').count():break
+                if page.locator('article.markdown-body h2',has_text='项目').count():break
                 page.wait_for_timeout(4000)
-            assert page.locator('article.markdown-body h2',has_text='数据和贡献').count(),'GitHub is still serving the previous profile layout'
+            assert page.locator('article.markdown-body h2',has_text='项目').count(),'GitHub is still serving the previous profile layout'
             assert response and response.status==200,'GitHub did not return HTTP 200'
             page.evaluate('(theme)=>{document.documentElement.dataset.colorMode=theme;document.documentElement.dataset.lightTheme="light";document.documentElement.dataset.darkTheme="dark"}',theme)
             article=page.locator('article.markdown-body').first
@@ -43,6 +43,10 @@ with sync_playwright() as p:
             data=article.evaluate('''el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,images:[...el.querySelectorAll('img')].map(i=>({alt:i.alt,src:i.currentSrc,width:i.getBoundingClientRect().width,height:i.getBoundingClientRect().height,x:i.getBoundingClientRect().x,y:i.getBoundingClientRect().y})),links:[...el.querySelectorAll('a[href]')].map(a=>a.href)})''')
             assert data['scrollWidth']<=data['width']+1,'README horizontal overflow'
             assert data['images'],'README rendered no images'
+            heroes=[i for i in data['images'] if '/assets/readme/hero-' in i['src']]
+            assert len(heroes)==1,'Expected one signature hero'
+            assert 'Lora' in heroes[0]['alt'],'Signature hero alt missing'
+            assert ('hero-mobile-' in heroes[0]['src'])==(width<=680),'Wrong hero variant: '+heroes[0]['src']
             for name in ('overview','languages','snake'):
                 assert any('/'+name+'-' in i['src'] for i in data['images']),name+' card missing'
             assert all('/typing-' not in i['src'] for i in data['images']),'Typing banner is no longer part of the layout'
@@ -50,12 +54,13 @@ with sync_playwright() as p:
             for heading in required_headings:
                 assert heading.strip() in [h.strip() for h in headings],'Missing heading: '+heading
             text=page.locator('article.markdown-body').inner_text()
-            for word in ('做过的','写过的','数据和贡献'):
+            for word in ('数据和贡献','在西安写 AI Agent','Glassbox','nano-vLLM','Agent 中途改需求'):
                 assert word in text,'Reader-facing text missing: '+word
             assert '。。' not in text,'Placeholder punctuation leaked into the rendered page'
             for image in data['images']:
-                if '/v5/' in image['src']:
-                    assert ('-dark-' in image['src'])==(theme=='dark'),'Wrong theme: '+image['src']
+                if '/v5/' in image['src'] or '/assets/readme/hero-' in image['src']:
+                    match=re.search(r'-(dark|light)[.-]', image['src'])
+                    assert match and match.group(1)==theme,'Wrong theme: '+image['src']
                     if reduce and '/snake-' in image['src']:
                         assert '-static.svg' in image['src'],'Reduced motion fallback missing'
             cards=[i for i in data['images'] if any('/'+n+'-' in i['src'] for n in ('overview','languages'))]
@@ -100,7 +105,7 @@ with sync_playwright() as p:
         finally:page.close()
     browser.close()
 
-urls=sorted(set(re.findall(r'https://lora-sys\.github\.io/[^\s<>\"\)]+', readme)))
+urls=sorted(set(re.findall(r'https://(?:lora-sys\.github\.io|github\.com)/[^\s<>"\)]+', readme)))
 for url in urls:
     try:
         with urlopen(Request(url,headers={'User-Agent':'lora-profile-review'}),timeout=25) as response:

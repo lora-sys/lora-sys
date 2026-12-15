@@ -1,22 +1,28 @@
-<!-- Lora approved profile v5. Asset provenance: output/v5/sources.json. -->
-<a id="top"></a>
-<p align="center"><a href="https://lora-sys.github.io/loraSys/"><img src="./assets/readme/hero.webp" width="100%" alt="Lora 与 Mochi，原版插画 banner"></a></p>
+<p align="center"><picture>
+<source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/main/assets/readme/hero-mobile-dark.webp">
+<source media="(max-width: 680px)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/main/assets/readme/hero-mobile-light.webp">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/main/assets/readme/hero-desktop-dark.webp">
+<img src="https://raw.githubusercontent.com/lora-sys/lora-sys/main/assets/readme/hero-desktop-light.webp" width="100%" alt="Lora 与 Mochi 坐在书桌前，旁边是大字 Lora 和橙色圆盘">
+</picture></p>
 
-<h1 align="center">Lora</h1>
-<p align="center">学生开发者 · 中国西安 · 写 AI Agent，也写把源码讲明白的交互教程</p>
+<p align="center">在西安写 AI Agent，也把源码讲成能动手跑的教程。</p>
 
-<p align="center"><a href="https://lora-sys.github.io/loraSys/">网站</a> · <a href="https://lora-sys.github.io/loraSys/projects">项目</a> · <a href="https://lora-sys.github.io/loraSys/blog">文章</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">RSS</a> · <a href="mailto:lorasys@outlook.com">邮箱</a></p>
+<p align="center"><samp><a href="https://lora-sys.github.io/loraSys/">site</a> · <a href="https://lora-sys.github.io/loraSys/projects">projects</a> · <a href="https://lora-sys.github.io/loraSys/blog">writing</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">rss</a> · <a href="mailto:lorasys@outlook.com">mail</a></samp></p>
 
-## 做过的
+## 项目
 
-- **[Glassbox](https://github.com/lora-sys/Glassbox-Agent-Harness)** — 权限优先的个人 Agent 工作台，管理身份、记忆、权限与任务执行。项目仍在开发中。
-- **[nano-vLLM 交互教程](https://lora-sys.github.io/nano-vllm-interactive-guide/guide/00-start)** — 把推理调度、KV Cache 和采样讲成可以在浏览器里跑的实验。
-- **[AgentArena](https://github.com/lora-sys/AgentArena)** — 让三支 Agent 团队处理同一任务，留下提案、证据与对战回放。
-- 向 [cloudwego/eino-examples](https://github.com/cloudwego/eino-examples/pull/227)、[portdeveloper/nad-agent](https://github.com/portdeveloper/nad-agent/pull/49)、[nishuzumi/moss](https://github.com/nishuzumi/moss/pull/29) 等项目贡献过代码，链接指向对应的已合并 PR。
+- **[Glassbox](https://github.com/lora-sys/Glassbox-Agent-Harness)** — 权限优先的个人 Agent 工作台，管理身份、授权、记忆与可追溯的执行记录。
+- **[nano-vLLM 交互式教程](https://lora-sys.github.io/nano-vllm-interactive-guide/)** — 13 个 HTML 互动实验和 13 章中文教程，从一次 `generate()` 请求读懂大模型推理引擎。
+- **[Lora Skills](https://github.com/lora-sys/skills)** — 可安装的 Agent Skills 集合，覆盖个人站发布、AI 工程、内容表达与开源工作流。
+- **[AgentArena](https://github.com/lora-sys/AgentArena)** — 让智能体执行任务、接受裁判审查，并保留比赛记录、证据与声誉的评测平台。
 
-## 写过的
+也向 [eino-examples](https://github.com/cloudwego/eino-examples/pull/227)、[nad-agent](https://github.com/portdeveloper/nad-agent/pull/49)、[moss](https://github.com/nishuzumi/moss/pull/29) 提交过已合并的 PR。
 
-写 Agent 架构、记忆与评测，结合源码和实验记录拆解实现。几篇代表文章：[Agent 该继续跑还是重新开一轮](https://lora-sys.github.io/loraSys/blog/agent-budget-memory-evaluation) · [把 Agent 拆成三层](https://lora-sys.github.io/loraSys/blog/tau-agent-architecture) · [Agent 开发的测试与审查](https://lora-sys.github.io/loraSys/blog/ai-engineering-harness)。
+## 文章
+
+- [Agent 中途改需求：即时转向、抢占与可恢复工具调用](https://lora-sys.github.io/loraSys/blog/agent-instant-steering-preemption-recoverable-tools)
+- [主 Agent 压缩上下文后，审查证据为什么要独立保存](https://lora-sys.github.io/loraSys/blog/agent-review-evidence-independent-history)
+- [模型升级后，旧 CLAUDE.md 为什么可能拖后腿](https://lora-sys.github.io/loraSys/blog/coding-agent-prompt-audit-migration-eval)
 
 ## 数据和贡献
 
@@ -29,5 +35,3 @@
 <a href="https://github.com/Platane/snk"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 360px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-dark-small-static.svg"><source media="(prefers-reduced-motion: reduce) and (max-width: 360px)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-light-small-static.svg"><source media="(prefers-reduced-motion: reduce) and (max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-dark-mobile-static.svg"><source media="(prefers-reduced-motion: reduce) and (max-width: 680px)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-light-mobile-static.svg"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-dark-desktop-static.svg"><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-light-desktop-static.svg"><source media="(max-width: 360px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-dark-small.svg"><source media="(max-width: 360px)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-light-small.svg"><source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-dark-mobile.svg"><source media="(max-width: 680px)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-light-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-dark-desktop.svg"><img src="https://raw.githubusercontent.com/lora-sys/lora-sys/output/v5/snake-light-desktop.svg" alt="lora-sys 的贡献贪吃蛇。根据 GitHub 贡献记录每日生成。"></picture></a>
 
 <p align="center"><sub>数据来自 GitHub，由 GitHub Actions 每日生成。</sub></p>
-
-<p align="center"><a href="https://lora-sys.github.io/loraSys/">lora-sys.github.io/loraSys</a> · <a href="mailto:lorasys@outlook.com">lorasys@outlook.com</a> · <a href="#top">回到顶部</a></p>

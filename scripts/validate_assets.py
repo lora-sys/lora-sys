@@ -7,14 +7,35 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from build_assets import CARDS, PALETTES, SIZES, ROOT
+from build_assets import CARDS, HEROES, PALETTES, SIZES, ROOT, endpoint
 
 
 def validate_files(root: Path, readme: str):
     expected_sources = {f'{kind}-{theme}' for kind in CARDS for theme in PALETTES}
     source = json.loads((root / 'sources.json').read_text())
+    expected_heroes = set(HEROES)
+    actual_heroes = {p.name for p in (ROOT / 'assets/readme').glob('*.webp')}
+    assert actual_heroes == expected_heroes, f'Hero asset mismatch: {actual_heroes ^ expected_heroes}'
+    hero_refs = set(re.findall(r'https://raw\.githubusercontent\.com/lora-sys/lora-sys/main/assets/readme/([\w-]+\.webp)', readme))
+    assert hero_refs == expected_heroes, f'README hero mismatch: {hero_refs ^ expected_heroes}'
+    picture = re.search(r'<p align="center"><picture>(.*?)</picture></p>', readme, re.S)
+    assert picture, 'Hero picture missing'
+    hero_sources = re.findall(r'<source media="([^"]+)" srcset="https://raw\.githubusercontent\.com/lora-sys/lora-sys/main/assets/readme/(hero-[\w-]+\.webp)">', picture.group(1))
+    assert hero_sources == [
+        ('(max-width: 680px) and (prefers-color-scheme: dark)', 'hero-mobile-dark.webp'),
+        ('(max-width: 680px)', 'hero-mobile-light.webp'),
+        ('(prefers-color-scheme: dark)', 'hero-desktop-dark.webp'),
+    ], f'Unexpected hero responsive mapping: {hero_sources}'
+    assert re.search(r'<img src="https://raw\.githubusercontent\.com/lora-sys/lora-sys/main/assets/readme/hero-desktop-light\.webp" width="100%" alt="[^"]*Lora[^"]*">', picture.group(1)), 'Hero light desktop fallback missing'
+    assert set(source['artwork']) == expected_heroes, 'Unexpected artwork records'
+    for name, expected in HEROES.items():
+        actual = hashlib.sha256((ROOT / 'assets/readme' / name).read_bytes()).hexdigest()
+        assert actual == expected, f'Approved hero changed: {name}'
+        assert source['artwork'][name]['sha256'] == actual, f'Hero checksum mismatch: {name}'
     assert set(source['statistics']) == expected_sources, 'Unexpected statistics sources'
     for key, item in source['statistics'].items():
+        kind, theme = key.rsplit('-', 1)
+        assert item['url'] == endpoint(kind, theme), f'Palette mismatch: {key}'
         assert item['status'] in ('fresh', 'retained_previous'), key
         assert item.get('fetched_at'), key
         actual_hash = hashlib.sha256((root / 'data' / f'{key}.svg').read_bytes()).hexdigest()

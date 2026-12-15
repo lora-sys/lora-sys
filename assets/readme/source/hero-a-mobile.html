@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 800px; height: 300px; overflow: hidden; }
+  .canvas {
+    position: relative; width: 800px; height: 300px; overflow: hidden;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+  .light { --paper: #F1E9DA; --ink: #191510; --accent: #D45B33; --soft: rgba(25,21,16,.55); }
+  .dark  { --paper: #181511; --ink: #F4ECDD; --accent: #DE6A42; --soft: rgba(244,236,221,.6); }
+  .canvas { background: var(--paper); color: var(--ink); }
+  .disc {
+    position: absolute; width: 214px; height: 214px; border-radius: 50%;
+    background: var(--accent); left: 470px; top: 52px;
+  }
+  .cutout {
+    position: absolute; height: 322px; width: auto; right: -12px; top: -12px;
+    filter: drop-shadow(0 10px 14px rgba(25,21,16,.18));
+  }
+  .meta {
+    display: none;
+  }
+  .word {
+    position: absolute; left: 34px; top: 64px;
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 172px; line-height: .92; font-weight: 600; letter-spacing: -.055em;
+  }
+  .line { display: none; }
+</style>
+</head>
+<body>
+<div class="canvas light" id="c">
+  <div class="disc"></div>
+  <img class="cutout" src="hero-subject.png" alt="">
+  <div class="word">Lora</div>
+</div>
+</body>
+</html>
