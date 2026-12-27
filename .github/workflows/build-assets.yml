@@ -53,6 +53,7 @@ jobs:
       - name: Validate published files and motion
         run: python3 scripts/validate_assets.py
       - name: Publish approved assets without rewriting history
+        id: publish
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
@@ -65,10 +66,19 @@ jobs:
           git add -- v5 '*.svg' .nojekyll
           if git diff --cached --quiet; then
             echo 'Assets unchanged'
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
           else
             git commit -m 'chore(profile): refresh approved assets and verified data'
             git push origin HEAD:output
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Purge jsDelivr cache for published assets
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.publish.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          for path in previous/v5/*.svg; do
+            curl -fsS --retry 3 "https://purge.jsdelivr.net/gh/lora-sys/lora-sys@output/${path#previous/}" >/dev/null
+          done
       - name: Upload generated README, source and screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

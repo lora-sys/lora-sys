@@ -16,17 +16,18 @@ def validate_files(root: Path, readme: str):
     expected_heroes = set(HEROES)
     actual_heroes = {p.name for p in (ROOT / 'assets/readme').glob('*.webp')}
     assert actual_heroes == expected_heroes, f'Hero asset mismatch: {actual_heroes ^ expected_heroes}'
-    hero_refs = set(re.findall(r'https://raw\.githubusercontent\.com/lora-sys/lora-sys/main/assets/readme/([\w-]+\.webp)', readme))
+    assert 'raw.githubusercontent.com' not in readme, 'README must not hotlink raw.githubusercontent.com'
+    hero_refs = set(re.findall(r'https://cdn\.jsdelivr\.net/gh/lora-sys/lora-sys@main/assets/readme/([\w-]+\.webp)', readme))
     assert hero_refs == expected_heroes, f'README hero mismatch: {hero_refs ^ expected_heroes}'
     picture = re.search(r'<p align="center"><picture>(.*?)</picture></p>', readme, re.S)
     assert picture, 'Hero picture missing'
-    hero_sources = re.findall(r'<source media="([^"]+)" srcset="https://raw\.githubusercontent\.com/lora-sys/lora-sys/main/assets/readme/(hero-[\w-]+\.webp)">', picture.group(1))
+    hero_sources = re.findall(r'<source media="([^"]+)" srcset="https://cdn\.jsdelivr\.net/gh/lora-sys/lora-sys@main/assets/readme/(hero-[\w-]+\.webp)">', picture.group(1))
     assert hero_sources == [
         ('(max-width: 680px) and (prefers-color-scheme: dark)', 'hero-mobile-dark.webp'),
         ('(max-width: 680px)', 'hero-mobile-light.webp'),
         ('(prefers-color-scheme: dark)', 'hero-desktop-dark.webp'),
     ], f'Unexpected hero responsive mapping: {hero_sources}'
-    assert re.search(r'<img src="https://raw\.githubusercontent\.com/lora-sys/lora-sys/main/assets/readme/hero-desktop-light\.webp" width="100%" alt="[^"]*Lora[^"]*">', picture.group(1)), 'Hero light desktop fallback missing'
+    assert re.search(r'<img src="https://cdn\.jsdelivr\.net/gh/lora-sys/lora-sys@main/assets/readme/hero-desktop-light\.webp" width="100%" alt="[^"]*Lora[^"]*">', picture.group(1)), 'Hero light desktop fallback missing'
     assert set(source['artwork']) == expected_heroes, 'Unexpected artwork records'
     for name, expected in HEROES.items():
         actual = hashlib.sha256((ROOT / 'assets/readme' / name).read_bytes()).hexdigest()
@@ -50,7 +51,7 @@ def validate_files(root: Path, readme: str):
     }
     actual_assets = {p.name for p in root.glob('*.svg')}
     assert actual_assets == expected_assets, f'Asset mismatch: {actual_assets ^ expected_assets}'
-    referenced = set(re.findall(r'output/v5/([\w-]+\.svg)', readme))
+    referenced = set(re.findall(r'https://cdn\.jsdelivr\.net/gh/lora-sys/lora-sys@output/v5/([\w-]+\.svg)', readme))
     assert referenced == expected_assets, f'README asset mismatch: {referenced ^ expected_assets}'
     for path in root.rglob('*.svg'):
         data = path.read_text()

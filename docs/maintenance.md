@@ -34,6 +34,8 @@ python3 scripts/validate_assets.py
 
 完整构建在 `Build profile visuals` 中执行，它还负责安装中文字体、获取历史输出和生成贡献蛇。两个工作流固定 Ubuntu 24.04 和 Python 3.12，避免 ubuntu-latest 切换系统使固定版本的 Playwright 失效；依赖统一来自 requirements.txt。构建在 main 推送、PR、每日 00:23 UTC 或手动触发时运行。PR 完整生成与校验但不发布。验证检查精确资源集合、README 引用、原始数据哈希、统计卡矢量文字，以及全部 12 个贪吃蛇动态/静态变体。
 
+README 中的 hero 和数据卡、贪吃蛇图片统一指向 jsDelivr（`https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/...` 与 `@output/...`），GitHub 渲染时会经 camo 代理。不要改回 `raw.githubusercontent.com`：该域名在部分网络（包括国内 Fastly 节点）会间歇返回 `503 Backend.max_conn reached`，导致图片显示为损坏占位。工作流在 output 分支有新资源提交后调用 `purge.jsdelivr.net` 清理 `@output` 缓存，避免每日统计卡读到旧缓存。
+
 输出写入 `output/v5/`。使用普通快进提交，不强制推送。仅在所有验证通过后，将 dist/v5/ 通过 rsync --delete 同步到 previous/v5/，清除不再生成的旧卡片及数据；不会删除 v5 目录外的文件。主分支的 README 是经过审查的发布入口，构建脚本不会自动替换它。文案和布局修改通过 PR 检查后合并。
 
 ## 真实页面检查

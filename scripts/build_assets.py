@@ -9,7 +9,6 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist/v5';OUT.mkdir(parents=True,exist_ok=True)
 QA=ROOT/'qa';QA.mkdir(exist_ok=True)
-RAW='https://raw.githubusercontent.com/lora-sys/lora-sys/output/'
 PALETTES={
  'light':dict(page='FFFFFF',bg='F1E9DA',fg='191510',muted='5F574C',line='D8CDBB',accent='A94322',gold='C5522F'),
  'dark':dict(page='0D1117',bg='1D1915',fg='F4ECDD',muted='B7AA98',line='3B332A',accent='DE6A42',gold='E07A52'),

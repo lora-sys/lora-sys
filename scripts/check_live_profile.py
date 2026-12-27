@@ -7,6 +7,12 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 out=Path('qa-live');out.mkdir(exist_ok=True)
+
+def canonical_src(src):
+    """Decode GitHub's camo proxy URL back to the original asset URL."""
+    match=re.fullmatch(r'https://camo\.githubusercontent\.com/[0-9a-f]+/([0-9a-f]+)',src)
+    return bytes.fromhex(match.group(1)).decode('utf-8','replace') if match else src
+
 VIEWS=[('light',1440,False),('dark',1440,False),('light',390,False),('dark',390,False),('light',320,False),('dark',390,True)]
 readme=Path('README.md').read_text()
 if 'output/v5/' not in readme:
@@ -41,6 +47,8 @@ with sync_playwright() as p:
             page.evaluate('window.scrollTo(0,0)')
             page.wait_for_timeout(2400)
             data=article.evaluate('''el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,images:[...el.querySelectorAll('img')].map(i=>({alt:i.alt,src:i.currentSrc,width:i.getBoundingClientRect().width,height:i.getBoundingClientRect().height,x:i.getBoundingClientRect().x,y:i.getBoundingClientRect().y})),links:[...el.querySelectorAll('a[href]')].map(a=>a.href)})''')
+            for image in data['images']:
+                image['src']=canonical_src(image['src'])
             assert data['scrollWidth']<=data['width']+1,'README horizontal overflow'
             assert data['images'],'README rendered no images'
             heroes=[i for i in data['images'] if '/assets/readme/hero-' in i['src']]
@@ -81,7 +89,7 @@ with sync_playwright() as p:
                 (out/'profile.html').write_text(page.content(),encoding='utf-8')
                 report['headings']=headings
                 for name,pause in [('snake',1900)]:
-                    element=article.locator('img[src*="'+name+'-"]').first
+                    element=article.locator('img[data-canonical-src*="'+name+'-"], img[src*="'+name+'-"]').first
                     first=element.screenshot(path=str(out/(name+'-a.png')))
                     page.wait_for_timeout(pause)
                     second=element.screenshot(path=str(out/(name+'-b.png')))
@@ -90,7 +98,7 @@ with sync_playwright() as p:
                 report['native_pins']=page.locator('.pinned-item-list-item-content .repo').all_text_contents()
             if reduce:
                 for name in ('snake',):
-                    element=article.locator('img[src*="'+name+'-"]').first
+                    element=article.locator('img[data-canonical-src*="'+name+'-"], img[src*="'+name+'-"]').first
                     first=element.screenshot()
                     page.wait_for_timeout(1200)
                     second=element.screenshot()
