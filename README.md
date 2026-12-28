@@ -1,28 +1,45 @@
 <p align="center"><picture>
-<source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-mobile-dark.webp">
-<source media="(max-width: 680px)" srcset="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-mobile-light.webp">
-<source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-desktop-dark.webp">
-<img src="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-desktop-light.webp" width="100%" alt="Lora 与 Mochi 坐在书桌前，旁边是大字 Lora 和橙色圆盘">
+<source media="(max-width: 680px) and (prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-flight-mobile-dark.webp">
+<source media="(max-width: 680px)" srcset="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-flight-mobile-light.webp">
+<source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-flight-desktop-dark.webp">
+<img src="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-flight-desktop-light.webp" width="100%" alt="一架小飞机从 Lora 的橙色句点起飞，飞向 Lora 和 Mochi 的书桌">
 </picture></p>
 
-<p align="center">写 AI Agent，也把源码讲成能动手跑的教程。</p>
+<p align="center">我写 AI Agent 和开发工具，也用能跑的小实验讲源码。</p>
 
-<p align="center"><samp><a href="https://lora-sys.github.io/loraSys/">site</a> · <a href="https://lora-sys.github.io/loraSys/projects">projects</a> · <a href="https://lora-sys.github.io/loraSys/blog">writing</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">rss</a> · <a href="mailto:lorasys@outlook.com">mail</a></samp></p>
+<p align="center"><a href="https://lora-sys.github.io/loraSys/">个人主页</a> · <a href="https://lora-sys.github.io/loraSys/work/">全部作品</a> · <a href="https://lora-sys.github.io/loraSys/writing/">文章</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">RSS</a> · <a href="mailto:lorasys@outlook.com">邮件</a></p>
 
-## 项目
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="https://lora-sys.github.io/loraSys/model-eval/"><img src="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/model-eval.webp" width="100%" alt="三个模型各自做的《超载外卖小哥》实机画面"><br><strong>模型评测 ↗</strong></a><br>
+同一份提示词，三个模型怎么做送餐游戏？
+</td>
+<td width="50%" align="center" valign="top">
+<a href="https://lora-sys.github.io/loraSys/games/"><img src="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/skybound.webp" width="100%" alt="《云海救援》飞行实机画面"><br><strong>原创游戏 ↗</strong></a><br>
+驾驶小飞机，来玩一局《云海救援》。
+</td>
+</tr>
+</table>
 
-- **[Glassbox](https://github.com/lora-sys/Glassbox-Agent-Harness)** — 权限优先的个人 Agent 工作台，管理身份、授权、记忆与可追溯的执行记录。
-- **[nano-vLLM 交互式教程](https://lora-sys.github.io/nano-vllm-interactive-guide/)** — 13 个 HTML 互动实验和 13 章中文教程，从一次 `generate()` 请求读懂大模型推理引擎。
-- **[Lora Skills](https://github.com/lora-sys/skills)** — 可安装的 Agent Skills 集合，覆盖个人站发布、AI 工程、内容表达与开源工作流。
-- **[AgentArena](https://github.com/lora-sys/AgentArena)** — 让智能体执行任务、接受裁判审查，并保留比赛记录、证据与声誉的评测平台。
+## 精选项目
+
+- **[Glassbox](https://github.com/lora-sys/Glassbox-Agent-Harness)** — 回看 AI 助手的每一步操作，了解它做决定的依据和权限范围。
+- **[nano-vLLM 交互式教程](https://lora-sys.github.io/nano-vllm-interactive-guide/)** — 从一次 `generate()` 请求开始，用 13 个可运行的实验拆解大模型推理引擎。
+- **[AgentArena](https://github.com/lora-sys/AgentArena)** — 让不同智能体完成同一个任务，对照执行记录、证据和裁判结果。
+- **[Skills](https://github.com/lora-sys/skills)** — 我把日常开发中反复用到的工作方法，整理成了可以安装和复用的 Agent 技能。
 
 也向 [eino-examples](https://github.com/cloudwego/eino-examples/pull/227)、[nad-agent](https://github.com/portdeveloper/nad-agent/pull/49)、[moss](https://github.com/nishuzumi/moss/pull/29) 提交过已合并的 PR。
 
-## 文章
+<p align="right"><a href="https://lora-sys.github.io/loraSys/work/">全部作品 →</a></p>
+
+## 技术文章
 
 - [Agent 中途改需求：即时转向、抢占与可恢复工具调用](https://lora-sys.github.io/loraSys/blog/agent-instant-steering-preemption-recoverable-tools)
 - [主 Agent 压缩上下文后，审查证据为什么要独立保存](https://lora-sys.github.io/loraSys/blog/agent-review-evidence-independent-history)
 - [模型升级后，旧 CLAUDE.md 为什么可能拖后腿](https://lora-sys.github.io/loraSys/blog/coding-agent-prompt-audit-migration-eval)
+
+<p align="right"><a href="https://lora-sys.github.io/loraSys/writing/">更多文章 →</a></p>
 
 ## 数据和贡献
 

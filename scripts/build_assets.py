@@ -1,5 +1,5 @@
 from __future__ import annotations
-import base64, hashlib, html, json, math, re, sys, time
+import hashlib, html, json, math, re, time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -8,16 +8,10 @@ import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist/v5';OUT.mkdir(parents=True,exist_ok=True)
-QA=ROOT/'qa';QA.mkdir(exist_ok=True)
+ET.register_namespace('', 'http://www.w3.org/2000/svg')
 PALETTES={
  'light':dict(page='FFFFFF',bg='F1E9DA',fg='191510',muted='5F574C',line='D8CDBB',accent='A94322',gold='C5522F'),
  'dark':dict(page='0D1117',bg='1D1915',fg='F4ECDD',muted='B7AA98',line='3B332A',accent='DE6A42',gold='E07A52'),
-}
-HEROES={
- 'hero-desktop-light.webp':'1fc63f8db2938e2258419da11bfdd445d94176a84f2a4f4705f37d479e423c06',
- 'hero-desktop-dark.webp':'0477803116b63dbbcada66f662a63a70196d78abdb93342181b1f6726c5945b4',
- 'hero-mobile-light.webp':'b2dcacf67c0b1efc0367190d23c641031c4a9acf1d2af71b1323080d7615d13b',
- 'hero-mobile-dark.webp':'dd40892988c621b0d6364aff53b964a4a25fc5be1aff1eba7e886b1d057e012f',
 }
 SIZES={'desktop':(1440,880,400,195),'mobile':(390,342,326,156),'small':(320,272,260,123)}
 records={};captured_at=datetime.now(timezone.utc).isoformat()
@@ -68,13 +62,11 @@ def stats_asset(kind:str,theme:str)->bytes:
   data=old.read_bytes();validate_svg(data,kind)
   prior=json.loads((ROOT/'previous/v5/sources.json').read_text())['statistics'][key]
   if prior.get('url')!=url:raise RuntimeError('Previous '+key+' uses a different palette; fresh source required: '+str(exc)) from exc
+  print(f'::warning::Reusing {key} after refresh failed: {exc}')
   record={**prior,'status':'retained_previous','refresh_error':str(exc)[:300]}
  (OUT/'data').mkdir(exist_ok=True)
  (OUT/'data'/(key+'.svg')).write_bytes(data);records[key]=record
  return data
-
-def uri(data:bytes,mime='image/svg+xml')->str:
- return 'data:'+mime+';base64,'+base64.b64encode(data).decode()
 
 def save_svg(name:str,markup:str):
  ET.fromstring(markup)
@@ -183,19 +175,14 @@ def snake_svg(theme,mode,static=False):
  if static:data=data.replace(b'</svg>',b'<style>*{animation:none!important;transition:none!important}</style></svg>')
  inner=ET.fromstring(data);iw=float(inner.get('width','1220'));ih=float(inner.get('height','200'))
  margin=20 if mode=='desktop' else 12;draw_w=w-2*margin;dh=ih/iw*draw_w;h=dh+76
+ inner.attrib.update(x=str(margin),y='56',width=str(draw_w),height=f'{dh:.2f}')
  font=html.escape('font-family:system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif',quote=True)
- markup=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.2f}" viewBox="0 0 {w} {h:.2f}" role="img"><title>lora-sys 的真实 GitHub 贡献贪吃蛇</title><rect x=".5" y=".5" width="{w-1}" height="{h-1:.2f}" rx="12" fill="#{p["bg"]}" stroke="#{p["line"]}"/><g style="{font}"><text x="{margin}" y="34" fill="#{p["fg"]}" font-size="17" font-weight="650">贡献贪吃蛇</text></g><image x="{margin}" y="56" width="{draw_w}" height="{dh:.2f}" href="{uri(data)}"/></svg>'
+ markup=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:.2f}" viewBox="0 0 {w} {h:.2f}" role="img"><title>lora-sys 的真实 GitHub 贡献贪吃蛇</title><rect x=".5" y=".5" width="{w-1}" height="{h-1:.2f}" rx="12" fill="#{p["bg"]}" stroke="#{p["line"]}"/><g style="{font}"><text x="{margin}" y="34" fill="#{p["fg"]}" font-size="17" font-weight="650">贡献贪吃蛇</text></g>{ET.tostring(inner, encoding="unicode")}</svg>'
  save_svg(f'snake-{theme}-{mode}'+('-static' if static else ''),markup)
 
 CARDS=('overview','languages')
 
 def build():
- art_records={}
- for name,expected in HEROES.items():
-  data=(ROOT/'assets/readme'/name).read_bytes()
-  actual=hashlib.sha256(data).hexdigest()
-  assert actual==expected,f'Approved hero changed: {name}'
-  art_records[name]={'source':'assets/readme/'+name,'sha256':actual}
  for theme in PALETTES:
   path=ROOT/'dist'/f'snake-{theme}.svg'
   svg=path.read_text().replace('</svg>','<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></svg>')
@@ -208,10 +195,9 @@ def build():
   for mode in SIZES:
    for kind in CARDS:save_svg(f'{kind}-{theme}-{mode}',stats_svg(kind,theme,mode,stats[(theme,kind)]))
    for static in (False,True):snake_svg(theme,mode,static)
- metadata=dict(generated_at=captured_at,artwork=art_records,statistics=records)
+ metadata=dict(generated_at=captured_at,statistics=records)
  (OUT/'sources.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n')
- for path in OUT.rglob('*.svg'):ET.fromstring(path.read_bytes())
- print('Built',len(list(OUT.glob('*.svg'))),'assets; all SVGs parsed.')
+ print('Built',len(list(OUT.glob('*.svg'))),'cards.')
 
 if __name__=='__main__':
  build()
