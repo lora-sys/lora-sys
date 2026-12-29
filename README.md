@@ -5,9 +5,9 @@
 <img src="https://cdn.jsdelivr.net/gh/lora-sys/lora-sys@main/assets/readme/hero-flight-desktop-light.webp" width="100%" alt="一架小飞机从 Lora 的橙色句点起飞，飞向 Lora 和 Mochi 的书桌">
 </picture></p>
 
-<p align="center">我写 AI Agent 和开发工具，也用能跑的小实验讲源码。</p>
+<p align="center">把想法做成能用、能看、也能玩的东西。</p>
 
-<p align="center"><a href="https://lora-sys.github.io/loraSys/">个人主页</a> · <a href="https://lora-sys.github.io/loraSys/work/">全部作品</a> · <a href="https://lora-sys.github.io/loraSys/writing/">文章</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">RSS</a> · <a href="mailto:lorasys@outlook.com">邮件</a></p>
+<p align="center"><a href="https://lora-sys.github.io/loraSys/">个人主页</a> · <a href="https://lora-sys.github.io/loraSys/work/">全部作品</a> · <a href="https://lora-sys.github.io/loraSys/writing/">文章</a> · <a href="https://lora-sys.github.io/loraSys/games/">游戏</a> · <a href="https://lora-sys.github.io/loraSys/model-eval/">模型评测</a> · <a href="https://lora-sys.github.io/loraSys/room/">Lora Lab</a> · <a href="https://lora-sys.github.io/loraSys/rss.xml">RSS</a> · <a href="mailto:lorasys@outlook.com">邮件</a></p>
 
 <table>
 <tr>
@@ -21,6 +21,12 @@
 </td>
 </tr>
 </table>
+
+## 可玩的实验
+
+- **[Lora Benchmark](https://lora-sys.github.io/loraSys/model-eval/)** — 同一份提示词交给 3 个模型，做 5 个小作品，再按需求、功能、视觉、交互和性能逐项实测；当前榜首为 `GPT 6.3 Astra · 98.0/100`。
+- **[游戏专区](https://lora-sys.github.io/loraSys/games/)** — 在浏览器里驾驶《云海救援》，或者反过来当球场，拦住《反向迷你高尔夫》里的每一记推杆。
+- **[Lora Lab](https://lora-sys.github.io/loraSys/room/)** — 把首页拆开看：工作室图层、唱片机、旅行地图和排版网格，都是页面正在使用的真实资源。
 
 ## 精选项目
 
