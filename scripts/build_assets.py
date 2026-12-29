@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'dist/v5';OUT.mkdir(parents=True,exist_ok=True)
+OUT=ROOT/'assets/stats'
 ET.register_namespace('', 'http://www.w3.org/2000/svg')
 PALETTES={
  'light':dict(page='FFFFFF',bg='F1E9DA',fg='191510',muted='5F574C',line='D8CDBB',accent='A94322',gold='C5522F'),
@@ -53,19 +53,21 @@ def endpoint(kind:str,theme:str)->str:
 
 def stats_asset(kind:str,theme:str)->bytes:
  url=endpoint(kind,theme);key=kind+'-'+theme
+ source=OUT/'data'/(key+'.svg')
  try:
   data=download(url);words=validate_svg(data,kind)
   record=dict(url=url,fetched_at=captured_at,sha256=hashlib.sha256(data).hexdigest(),text=words[:4000],status='fresh')
  except Exception as exc:
-  old=ROOT/'previous/v5/data'/(key+'.svg')
-  if not old.is_file():raise RuntimeError('First publication requires valid '+key+': '+str(exc)) from exc
-  data=old.read_bytes();validate_svg(data,kind)
-  prior=json.loads((ROOT/'previous/v5/sources.json').read_text())['statistics'][key]
+  if not source.is_file():raise RuntimeError('First publication requires valid '+key+': '+str(exc)) from exc
+  data=source.read_bytes();validate_svg(data,kind)
+  prior=json.loads((OUT/'sources.json').read_text())['statistics'][key]
   if prior.get('url')!=url:raise RuntimeError('Previous '+key+' uses a different palette; fresh source required: '+str(exc)) from exc
   print(f'::warning::Reusing {key} after refresh failed: {exc}')
   record={**prior,'status':'retained_previous','refresh_error':str(exc)[:300]}
- (OUT/'data').mkdir(exist_ok=True)
- (OUT/'data'/(key+'.svg')).write_bytes(data);records[key]=record
+ else:
+  source.parent.mkdir(parents=True,exist_ok=True)
+  source.write_bytes(data)
+ records[key]=record
  return data
 
 def save_svg(name:str,markup:str):
@@ -172,6 +174,7 @@ def stats_svg(kind:str,theme:str,mode:str,data:bytes)->str:
 def snake_svg(theme,mode,static=False):
  p=PALETTES[theme];w=SIZES[mode][1]
  data=(ROOT/'dist'/('snake-'+theme+'.svg')).read_bytes()
+ data=data.replace(b'</svg>',b'<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></svg>')
  if static:data=data.replace(b'</svg>',b'<style>*{animation:none!important;transition:none!important}</style></svg>')
  inner=ET.fromstring(data);iw=float(inner.get('width','1220'));ih=float(inner.get('height','200'))
  margin=20 if mode=='desktop' else 12;draw_w=w-2*margin;dh=ih/iw*draw_w;h=dh+76
@@ -183,11 +186,6 @@ def snake_svg(theme,mode,static=False):
 CARDS=('overview','languages')
 
 def build():
- for theme in PALETTES:
-  path=ROOT/'dist'/f'snake-{theme}.svg'
-  svg=path.read_text().replace('</svg>','<style>@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></svg>')
-  path.write_text(svg)
-  path.with_name(path.stem+'-static.svg').write_text(svg.replace('</svg>','<style>*{animation:none!important}</style></svg>'))
  stats={}
  for theme in PALETTES:
   for kind in CARDS:stats[(theme,kind)]=stats_asset(kind,theme)

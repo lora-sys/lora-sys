@@ -12,4 +12,6 @@
 
 [Build profile visuals](../.github/workflows/build-assets.yml) 在主分支更新、每天 00:23 UTC 或手动触发时发布；PR 只构建。Platane/snk 根据公开贡献生成蛇图，[build_assets.py](../scripts/build_assets.py) 用 Python 标准库生成总览、语言分布和贪吃蛇。保留等级圆环和减少动态效果时的静态蛇图。
 
-构建把卡片和原始统计数据写入 `output` 分支的 `v5/`，再刷新 jsDelivr 缓存。统计服务不可用时复用相同配置的上次成功数据；没有可用数据时停止发布。更新异常先看 Actions 日志和 `v5/sources.json` 的获取时间。
+卡片和原始统计数据都保存在 `main` 的 [assets/stats/](../assets/stats/)。有 SVG 变化时，GitHub Actions 才会提交该目录并刷新 jsDelivr 缓存。机器人用 `GITHUB_TOKEN` 推送，不会再次触发构建。
+
+统计服务不可用时，构建会复用同一配置下上次成功的数据；没有可用数据时停止发布。更新异常先看 Actions 日志和 [sources.json](../assets/stats/sources.json) 记录的获取时间。

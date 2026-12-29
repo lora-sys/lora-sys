@@ -24,10 +24,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - name: Read last successful public assets
-        run: |
-          git fetch --depth=1 origin output
-          git worktree add --detach previous FETCH_HEAD
       - name: Generate contribution snakes
         uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b
         with:
@@ -39,30 +35,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build statistics and contribution cards
         run: python3 scripts/build_assets.py
-      - name: Publish cards to output
-        id: publish
+      - name: Publish changed cards to main and refresh jsDelivr
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
+          git add -- assets/stats
+          if git diff --cached --quiet -- 'assets/stats/*.svg'; then
+            echo 'No SVG changes to publish'
+            exit 0
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          rsync -a --delete dist/v5/ previous/v5/
-          cp dist/snake-*.svg previous/
-          touch previous/.nojekyll
-          cd previous
-          git add -- v5 '*.svg' .nojekyll
-          if git diff --cached --quiet; then
-            echo 'Assets unchanged'
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-          else
-            git commit -m 'chore(profile): refresh approved assets and verified data'
-            git push origin HEAD:output
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Purge jsDelivr cache for published assets
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.publish.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          for path in previous/v5/*.svg; do
-            curl -fsS --retry 3 "https://purge.jsdelivr.net/gh/lora-sys/lora-sys@output/${path#previous/}" >/dev/null
+          git commit -m 'chore(profile): refresh statistics and contribution cards'
+          git push origin HEAD:main
+          for path in assets/stats/*.svg; do
+            curl -fsS --retry 3 "https://purge.jsdelivr.net/gh/lora-sys/lora-sys@main/$path" >/dev/null
           done
